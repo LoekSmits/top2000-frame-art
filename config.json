@@ -1,6 +1,6 @@
 {
   "name": "Top 2000 Frame Art - Fotoveilig",
-  "version": "1.1.4",
+  "version": "1.1.5",
   "slug": "top2000-frame-art-safe",
   "description": "NPO Radio 2 albumhoezen op Samsung The Frame met fotobeveiliging",
   "arch": ["amd64"],
@@ -15,6 +15,6 @@
   "schema": {
     "tv_ip": "str",
     "check_interval": "int(5,300)?",
-    "lastfm_api_key": "password"
+    "lastfm_api_key": "password?"
   }
 }
