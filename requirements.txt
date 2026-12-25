@@ -8,4 +8,4 @@ websocket-client
 aiohttp
 async-timeout
 websockets
-git+https://github.com/NickWaterton/samsung-tv-ws-api.git@master
+samsungframetv-compat==4.4.0
