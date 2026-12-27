@@ -3,7 +3,7 @@ import os
 from io import BytesIO
 
 import requests
-from PIL import Image, ImageDraw, ImageFont, ImageOps
+from PIL import Image, ImageDraw, ImageFont, ImageOps, ImageFilter
 
 OUTPUT_DIR = "resources"
 NPO_RADIO2_LOGO = os.path.join(OUTPUT_DIR, "npo_radio2_logo.png")
@@ -49,8 +49,20 @@ def _logo(img, path, width, x, y, bottom=False):
         print(f"Logo unavailable: {type(exc).__name__}")
 
 
+def _soft_panel(img, x, y, w, h):
+    # Blur the artwork only underneath the card, then apply a
+    # translucent charcoal tint. The surrounding cover stays untouched.
+    backdrop = img.crop((x, y, x + w, y + h)).filter(ImageFilter.GaussianBlur(18))
+    tint = Image.new("RGB", (w, h), "#202127")
+    panel = Image.blend(backdrop, tint, 0.65)
+    mask = Image.new("L", (w, h), 0)
+    ImageDraw.Draw(mask).rounded_rectangle((0, 0, w - 1, h - 1), radius=35, fill=255)
+    img.paste(panel, (x, y), mask)
+
+
 def create_now_playing_image(artist, title, cover_url, output_path=None,
-                             rank=None, previous=None, movement=None, source="live"):
+                             rank=None, previous=None, movement=None, source="live",
+                             next_artist=None, next_song=None):
     output_path = output_path or DEFAULT_OUTPUT
 
     with Image.open(BACKGROUND_IMAGE) as original:
@@ -81,14 +93,15 @@ def create_now_playing_image(artist, title, cover_url, output_path=None,
     _logo(img, TOP2000_LOGO, 600, 40, HEIGHT - 80, bottom=True)
     draw = ImageDraw.Draw(img)
 
-    # A compact left-side chart card. A wide album cover may sit behind the
-    # card, so use an opaque dark panel for predictable readability.
-    if rank is not None or source != "live":
-        x, y, w = 80, 90, 710
-        h = 426 if rank is not None else 130
-        if rank is not None and source == "planning":
-            h += 95
-        draw.rounded_rectangle((x, y, x + w, y + h), radius=32, fill="#131319")
+    # Keep the familiar rank card, with softer translucent artwork
+    # behind it and a compact preview of the next scheduled track.
+    has_next = bool(next_artist and next_song)
+    if rank is not None or source == "unavailable" or has_next:
+        x, y, w = 80, 90, 800
+        rank_height = 423 if rank is not None else (124 if source == "unavailable" else 0)
+        h = rank_height + (220 if has_next else 0)
+        _soft_panel(img, x, y, w, h)
+        draw = ImageDraw.Draw(img)
         if rank is not None:
             draw.text((x + 43, y + 34), "TOP 2000", font=_font(66), fill="#E8E8EB")
             draw.text((x + 33, y + 105), f"#{rank}", font=_font(148), fill="white")
@@ -97,13 +110,22 @@ def create_now_playing_image(artist, title, cover_url, output_path=None,
                 trend = f"+{delta} gestegen" if delta > 0 else f"{abs(delta)} gedaald" if delta < 0 else "Ongewijzigd"
                 color = "#7EDBA0" if delta > 0 else "#FF9494" if delta < 0 else "#EEEEEE"
                 draw.text((x + 43, y + 283), f"Vorig jaar: #{previous}",
-                          font=_font(49, False), fill="#DDDDDD")
+                          font=_font(49, False), fill="#F0F0F2")
                 draw.text((x + 43, y + 347), trend, font=_font(52), fill=color)
             else:
-                draw.text((x + 43, y + 298), "Nieuw / terug in lijst", font=_font(47), fill="#E8E8EB")
-        if source != "live":
-            label = "Volgens planning" if source == "planning" else "Geen actuele bron"
-            draw.text((x + 43, y + h - 85), label, font=_font(49), fill="#FFD58A")
+                draw.text((x + 43, y + 298), "Nieuw / terug in lijst", font=_font(47), fill="#F0F0F2")
+        elif source == "unavailable":
+            draw.text((x + 43, y + 30), "Geen actuele bron", font=_font(49), fill="#FFD58A")
+
+        if has_next:
+            top = y + rank_height
+            if rank_height:
+                draw.line((x + 43, top, x + w - 43, top), fill="#B5B6BF", width=2)
+            draw.text((x + 43, top + 20), "Hierna gepland", font=_font(41, False), fill="#E6E6EB")
+            next_artist_text, afont = _fit(draw, str(next_artist), w - 86, 56, 38)
+            draw.text((x + 43, top + 75), next_artist_text, font=afont, fill="white")
+            next_song_text, sfont = _fit(draw, str(next_song), w - 86, 53, 36)
+            draw.text((x + 43, top + 144), next_song_text, font=sfont, fill="white")
 
     # A two-line red title strip leaves enough space for long song names.
     x0, y0 = 700, HEIGHT - 310

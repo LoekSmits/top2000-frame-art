@@ -21,7 +21,8 @@ NO_CACHE = {"Cache-Control": "no-cache", "Pragma": "no-cache"}
 
 class NowPlaying:
     def __init__(self, id, song, artist, from_time, until, cover_url=None,
-                 source="live", rank=None, previous=None, movement=None):
+                 source="live", rank=None, previous=None, movement=None,
+                 next_artist=None, next_song=None):
         self.id = id
         self.song = song
         self.artist = artist
@@ -32,6 +33,8 @@ class NowPlaying:
         self.rank = rank
         self.previous = previous
         self.movement = movement
+        self.next_artist = next_artist
+        self.next_song = next_song
 
     def __str__(self):
         rank = f" #{self.rank}" if self.rank else ""
@@ -41,7 +44,8 @@ class NowPlaying:
     def display_key(self):
         # Re-render if we switch from scheduled to verified live, but do not
         # upload a new image simply because a provider changed its identifier.
-        return (self.source, self.rank, self.artist, self.song, self.previous, self.movement)
+        return (self.source, self.rank, self.artist, self.song, self.previous, self.movement,
+                self.next_artist, self.next_song)
 
 
 def parse_time(value):
@@ -130,9 +134,21 @@ class Chart:
         start, rank, artist, song, previous, movement, cover = self.rows[index]
         # The next planned start is an estimate, not the actual song end.
         end = self.starts[index + 1] if index + 1 < len(self.starts) else datetime(self.year + 1, 1, 1, tzinfo=CET)
+        following = self.rows[index + 1] if index + 1 < len(self.rows) else None
         return NowPlaying(f"chart-{self.year}-{rank}", song, artist,
                           start.isoformat(), end.isoformat(), cover,
-                          "planning", rank, previous, movement)
+                          "planning", rank, previous, movement,
+                          next_artist=following[2] if following else None,
+                          next_song=following[3] if following else None)
+
+    def next_after(self, now):
+        """First still-scheduled song, including during an hourly news gap."""
+        if active_edition(now) != self.year:
+            return None, None
+        index = bisect_right(self.starts, now)
+        if index >= len(self.rows):
+            return None, None
+        return self.rows[index][2], self.rows[index][3]
 
     def at(self, now):
         if active_edition(now) != self.year:
@@ -201,12 +217,17 @@ class SourceSelector:
                 if match:
                     live.rank, live.previous, live.movement = match.rank, match.previous, match.movement
                     live.cover_url = live.cover_url or match.cover_url
+                    live.next_artist, live.next_song = match.next_artist, match.next_song
+                else:
+                    live.next_artist, live.next_song = self.chart.next_after(now)
             return live
         planned = self.chart.at(now) if self.chart else None
         if planned:
             return planned
+        next_artist, next_song = self.chart.next_after(now) if self.chart else (None, None)
         return NowPlaying("no-current-track", "Muziekinformatie tijdelijk niet beschikbaar",
-                          "Top 2000", None, None, source="unavailable")
+                          "Top 2000", None, None, source="unavailable",
+                          next_artist=next_artist, next_song=next_song)
 
     def get(self, channel="npo-radio-2"):
         live = None

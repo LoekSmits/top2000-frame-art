@@ -19,7 +19,7 @@ def main():
     last_display = None
     attempted_key = None
     next_attempt = 0.0
-    log.info("Starting Top 2000 Frame Art - Fotoveilig 1.1.6")
+    log.info("Starting Top 2000 Frame Art - Fotoveilig 1.1.7")
     log.info("Check interval: %ss", CHECK_INTERVAL)
     while True:
         started = time.monotonic()
@@ -40,7 +40,8 @@ def main():
                         path = create_now_playing_image(
                             result.artist, result.song, cover_url,
                             rank=result.rank, previous=result.previous,
-                            movement=result.movement, source=result.source)
+                            movement=result.movement, source=result.source,
+                            next_artist=result.next_artist, next_song=result.next_song)
                         # Avoid switching the artwork if the TV left Art Mode
                         # during a slow download or image generation.
                         if check_artmode(TV_IP):

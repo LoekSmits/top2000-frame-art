@@ -127,7 +127,11 @@ class TestArt(unittest.TestCase):
                 self.assertEqual(rendered.size, (3840,2160))
                 # Ensure red title band and dark info panel were generated.
                 self.assertGreater(rendered.getpixel((720, 1900))[0], 150)
-                self.assertLess(max(rendered.getpixel((100, 120))), 45)
+                # The panel is intentionally translucent from v1.1.7 onward.
+                panel = rendered.getpixel((850, 150))
+                background = rendered.getpixel((1000, 150))
+                self.assertLess(max(panel), max(background))
+                self.assertGreater(max(panel), 32)
 
 
 class TestSafety(unittest.TestCase):

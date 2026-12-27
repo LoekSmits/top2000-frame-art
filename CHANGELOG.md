@@ -1,3 +1,13 @@
+# Top 2000 Frame Art – Fotoveilig 1.1.7
+
+- Zachtere, halftransparante rangkaart met een subtiel vervaagde achtergrond.
+- De tekst "Volgens planning" op het tv-scherm is vervangen door "Hierna gepland", met de artiest en titel van het volgende geplande nummer. De bronstatus blijft in het logboek staan. De aankondiging is ook zichtbaar bij een werkende livebron, indien de officiële lijst beschikbaar is.
+- Bij ontbrekende planning of na het laatste nummer wordt geen volgend nummer verzonnen. Bij een uurwisselingspauze kan het volgende geplande nummer al worden getoond.
+- De controlecyclus, selectie van het actuele nummer, netwerk-time-outs, configuratie en fotobeveiliging zijn ongewijzigd.
+- 25 lokale tests geslaagd; de nieuwe vormgeving is nog niet op de echte TV getest.
+
+---
+
 # Top 2000 Frame Art – Fotoveilig 1.1.6
 
 - De live NPO-feed blijft leidend. Datum en eindtijd bepalen of de track nog actueel is (60 seconden tolerantie).
