@@ -78,8 +78,8 @@ class TestVisual(unittest.TestCase):
             self.assertIn("Gimme All Your Lovin'", labels)
             self.assertNotIn("Volgens planning", labels)
             with Image.open(out) as rendered:
-                panel_pixel = rendered.getpixel((850, 150))
-                back_pixel = rendered.getpixel((1000, 150))
+                panel_pixel = rendered.getpixel((850, 550))
+                back_pixel = rendered.getpixel((1000, 550))
                 self.assertGreater(panel_pixel[0], 50)
                 self.assertLess(panel_pixel[0], back_pixel[0] - 50)
                 self.assertEqual(rendered.size, (3840, 2160))

@@ -49,12 +49,18 @@ def _logo(img, path, width, x, y, bottom=False):
         print(f"Logo unavailable: {type(exc).__name__}")
 
 
-def _soft_panel(img, x, y, w, h):
+def _soft_panel(img, x, y, w, h, *, lighter_top=0):
     # Blur the artwork only underneath the card, then apply a
     # translucent charcoal tint. The surrounding cover stays untouched.
     backdrop = img.crop((x, y, x + w, y + h)).filter(ImageFilter.GaussianBlur(10))
     tint = Image.new("RGB", (w, h), "#202127")
     panel = Image.blend(backdrop, tint, 0.35)
+    # The upper café artwork is naturally darker than the background
+    # behind the upcoming track. Reduce tint on the rank section only,
+    # leaving the approved lower section and its blur unchanged.
+    if lighter_top:
+        top_box = (0, 0, w, min(lighter_top, h))
+        panel.paste(Image.blend(backdrop.crop(top_box), tint.crop(top_box), 0.10), (0, 0))
     mask = Image.new("L", (w, h), 0)
     ImageDraw.Draw(mask).rounded_rectangle((0, 0, w - 1, h - 1), radius=35, fill=255)
     img.paste(panel, (x, y), mask)
@@ -105,7 +111,7 @@ def create_now_playing_image(artist, title, cover_url, output_path=None,
         x, y, w = 80, 90, 800
         rank_height = 423 if rank is not None else (124 if source == "unavailable" else 0)
         h = rank_height + (220 if has_next else 0)
-        _soft_panel(img, x, y, w, h)
+        _soft_panel(img, x, y, w, h, lighter_top=rank_height if rank is not None else 0)
         draw = ImageDraw.Draw(img)
         if rank is not None:
             _panel_text(draw, (x + 43, y + 34), "TOP 2000", font=_font(66), fill="#E8E8EB")

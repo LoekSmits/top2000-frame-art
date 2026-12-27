@@ -1,3 +1,11 @@
+# Top 2000 Frame Art – Fotoveilig 1.1.9
+
+- Alleen de achtergrond van de ranginformatie (huidig nummer) krijgt een nog transparantere donkere tint van 10% in plaats van 35%. De achtergrond achter "Hierna gepland" behoudt de goedgekeurde weergave (35% tint en dezelfde vervaging).
+- Tekst, rang, kleurgebruik, albumhoezen, afspeeldetectie, synchronisatie, TV-acties en fotobeveiliging ongewijzigd.
+- 30 offline tests geslaagd; de ongewijzigde onderste kaart is ook pixelgewijs vergeleken. Beoordeling op de echte tv volgt.
+
+---
+
 # Top 2000 Frame Art – Fotoveilig 1.1.8
 
 - Op verzoek: de bestaande informatiekaart is nog transparanter (35% donkere tint in plaats van 65%) en de achtergrond is minder sterk vervaagd. Een subtiele donkere tekstcontour behoudt de leesbaarheid.
