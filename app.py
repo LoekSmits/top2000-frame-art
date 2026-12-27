@@ -19,7 +19,7 @@ def main():
     last_display = None
     attempted_key = None
     next_attempt = 0.0
-    log.info("Starting Top 2000 Frame Art - Fotoveilig 1.1.7")
+    log.info("Starting Top 2000 Frame Art - Fotoveilig 1.1.8")
     log.info("Check interval: %ss", CHECK_INTERVAL)
     while True:
         started = time.monotonic()

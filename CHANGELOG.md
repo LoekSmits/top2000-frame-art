@@ -1,3 +1,11 @@
+# Top 2000 Frame Art – Fotoveilig 1.1.8
+
+- Op verzoek: de bestaande informatiekaart is nog transparanter (35% donkere tint in plaats van 65%) en de achtergrond is minder sterk vervaagd. Een subtiele donkere tekstcontour behoudt de leesbaarheid.
+- Ranginformatie, aanduiding "Hierna gepland", albumhoes, bronselectie, synchronisatie, TV-verbinding en fotobeveiliging zijn ongewijzigd.
+- 27 lokale tests geslaagd; nieuwe transparantie en tekstcontour gecontroleerd. De echte schermweergave moet nog worden beoordeeld.
+
+---
+
 # Top 2000 Frame Art – Fotoveilig 1.1.7
 
 - Zachtere, halftransparante rangkaart met een subtiel vervaagde achtergrond.

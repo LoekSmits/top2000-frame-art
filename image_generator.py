@@ -52,12 +52,17 @@ def _logo(img, path, width, x, y, bottom=False):
 def _soft_panel(img, x, y, w, h):
     # Blur the artwork only underneath the card, then apply a
     # translucent charcoal tint. The surrounding cover stays untouched.
-    backdrop = img.crop((x, y, x + w, y + h)).filter(ImageFilter.GaussianBlur(18))
+    backdrop = img.crop((x, y, x + w, y + h)).filter(ImageFilter.GaussianBlur(10))
     tint = Image.new("RGB", (w, h), "#202127")
-    panel = Image.blend(backdrop, tint, 0.65)
+    panel = Image.blend(backdrop, tint, 0.35)
     mask = Image.new("L", (w, h), 0)
     ImageDraw.Draw(mask).rounded_rectangle((0, 0, w - 1, h - 1), radius=35, fill=255)
     img.paste(panel, (x, y), mask)
+
+
+def _panel_text(draw, xy, text, *, font, fill):
+    # A narrow, dark edge keeps text readable on lighter cover art.
+    draw.text(xy, text, font=font, fill=fill, stroke_width=3, stroke_fill="#202127")
 
 
 def create_now_playing_image(artist, title, cover_url, output_path=None,
@@ -103,29 +108,29 @@ def create_now_playing_image(artist, title, cover_url, output_path=None,
         _soft_panel(img, x, y, w, h)
         draw = ImageDraw.Draw(img)
         if rank is not None:
-            draw.text((x + 43, y + 34), "TOP 2000", font=_font(66), fill="#E8E8EB")
-            draw.text((x + 33, y + 105), f"#{rank}", font=_font(148), fill="white")
+            _panel_text(draw, (x + 43, y + 34), "TOP 2000", font=_font(66), fill="#E8E8EB")
+            _panel_text(draw, (x + 33, y + 105), f"#{rank}", font=_font(148), fill="white")
             if previous:
                 delta = previous - rank
                 trend = f"+{delta} gestegen" if delta > 0 else f"{abs(delta)} gedaald" if delta < 0 else "Ongewijzigd"
                 color = "#7EDBA0" if delta > 0 else "#FF9494" if delta < 0 else "#EEEEEE"
-                draw.text((x + 43, y + 283), f"Vorig jaar: #{previous}",
+                _panel_text(draw, (x + 43, y + 283), f"Vorig jaar: #{previous}",
                           font=_font(49, False), fill="#F0F0F2")
-                draw.text((x + 43, y + 347), trend, font=_font(52), fill=color)
+                _panel_text(draw, (x + 43, y + 347), trend, font=_font(52), fill=color)
             else:
-                draw.text((x + 43, y + 298), "Nieuw / terug in lijst", font=_font(47), fill="#F0F0F2")
+                _panel_text(draw, (x + 43, y + 298), "Nieuw / terug in lijst", font=_font(47), fill="#F0F0F2")
         elif source == "unavailable":
-            draw.text((x + 43, y + 30), "Geen actuele bron", font=_font(49), fill="#FFD58A")
+            _panel_text(draw, (x + 43, y + 30), "Geen actuele bron", font=_font(49), fill="#FFD58A")
 
         if has_next:
             top = y + rank_height
             if rank_height:
                 draw.line((x + 43, top, x + w - 43, top), fill="#B5B6BF", width=2)
-            draw.text((x + 43, top + 20), "Hierna gepland", font=_font(41, False), fill="#E6E6EB")
+            _panel_text(draw, (x + 43, top + 20), "Hierna gepland", font=_font(41, False), fill="#E6E6EB")
             next_artist_text, afont = _fit(draw, str(next_artist), w - 86, 56, 38)
-            draw.text((x + 43, top + 75), next_artist_text, font=afont, fill="white")
+            _panel_text(draw, (x + 43, top + 75), next_artist_text, font=afont, fill="white")
             next_song_text, sfont = _fit(draw, str(next_song), w - 86, 53, 36)
-            draw.text((x + 43, top + 144), next_song_text, font=sfont, fill="white")
+            _panel_text(draw, (x + 43, top + 144), next_song_text, font=sfont, fill="white")
 
     # A two-line red title strip leaves enough space for long song names.
     x0, y0 = 700, HEIGHT - 310
