@@ -11,7 +11,7 @@ _owned = {}
 async def _close(tv):
     if tv is not None:
         try:
-            await tv.close()
+            await asyncio.wait_for(tv.close(), timeout=5)
         except Exception:
             log.warning('TV connection could not be closed cleanly')
 
@@ -101,8 +101,19 @@ async def upload_to_samsung_frame_async(tv_ip, image_path, matte='none', matte_c
 
 
 def check_artmode(tv_ip):
-    return asyncio.run(check_artmode_async(tv_ip))
+    try:
+        return asyncio.run(asyncio.wait_for(check_artmode_async(tv_ip), timeout=12))
+    except asyncio.TimeoutError:
+        log.warning("Art mode check timed out")
+        return False
 
 
 def upload_to_samsung_frame(tv_ip, image_path, matte='none', matte_color='black'):
-    return asyncio.run(upload_to_samsung_frame_async(tv_ip, image_path, matte, matte_color))
+    try:
+        return asyncio.run(asyncio.wait_for(
+            upload_to_samsung_frame_async(tv_ip, image_path, matte, matte_color), timeout=35))
+    except asyncio.TimeoutError:
+        # Never assume ownership of an image after an ambiguous timeout.
+        _owned.pop(tv_ip, None)
+        log.warning("Artwork upload timed out; ownership cleared conservatively")
+        return None

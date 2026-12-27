@@ -1,53 +1,66 @@
-import time
+import logging
 import os
-from datetime import datetime
+import time
+
 from now_playing import get_now_playing
 from track_cover import get_track_cover
 from image_generator import create_now_playing_image
 from samsung_frame_upload import upload_to_samsung_frame, check_artmode
 
-# Configuration - read from environment variables (set by Home Assistant addon)
 TV_IP = os.getenv("TV_IP")
 CHECK_INTERVAL = int(os.getenv("CHECK_INTERVAL", "10"))
-CHANNEL = "npo-radio-2"  # Fixed to NPO Radio 2
+CHANNEL = "npo-radio-2"
+RETRY_INTERVAL = 60
 
-if __name__ == "__main__":
-    last_playing_id = None
-    
-    print(f"Starting now playing monitor for {CHANNEL}... (Press Ctrl+C to stop)")
-    print(f"TV IP: {TV_IP}, Check interval: {CHECK_INTERVAL}s")
-    
+log = logging.getLogger(__name__)
+
+
+def main():
+    last_display = None
+    attempted_key = None
+    next_attempt = 0.0
+    log.info("Starting Top 2000 Frame Art - Fotoveilig 1.1.6")
+    log.info("Check interval: %ss", CHECK_INTERVAL)
     while True:
+        started = time.monotonic()
         try:
             result = get_now_playing(channel=CHANNEL)
-            print(f"\n[{datetime.now().strftime('%H:%M:%S')}] {result}")
-            
-            # Only process if it's a new track
-            if result.id != last_playing_id:
-                # Check if TV is in art mode before processing
-                if not check_artmode(TV_IP):
-                    print("TV is not in art mode - skipping update")
-                    last_playing_id = result.id
-                    continue
-                
-                # Use cover_url from API if available, otherwise search for it
-                cover_url = result.cover_url
-                if not cover_url:
-                    cover_url = get_track_cover(result.artist, result.song)
-                
-                if cover_url:                   
-                    # Generate the composite image
-                    output_path = create_now_playing_image(result.artist, result.song, cover_url)
-                    
-                    # Upload to Samsung Frame TV
-                    content_id = upload_to_samsung_frame(TV_IP, output_path)
-                else:
-                    print("Track cover not found")
-                last_playing_id = result.id
+            log.info("Checked: %s", result)
+            key = result.display_key
+            if key != last_display:
+                if key != attempted_key or time.monotonic() >= next_attempt:
+                    attempted_key = key
+                    next_attempt = time.monotonic() + RETRY_INTERVAL
+                    if not check_artmode(TV_IP):
+                        log.info("TV not in Art Mode; will retry current track")
+                    else:
+                        cover_url = result.cover_url
+                        if not cover_url and result.source != "unavailable":
+                            cover_url = get_track_cover(result.artist, result.song)
+                        path = create_now_playing_image(
+                            result.artist, result.song, cover_url,
+                            rank=result.rank, previous=result.previous,
+                            movement=result.movement, source=result.source)
+                        # Avoid switching the artwork if the TV left Art Mode
+                        # during a slow download or image generation.
+                        if check_artmode(TV_IP):
+                            content_id = upload_to_samsung_frame(TV_IP, path)
+                            if content_id:
+                                last_display = key
+                            else:
+                                log.warning("Upload not confirmed; will retry")
+                        else:
+                            log.info("Art Mode ended before upload; will retry")
         except KeyboardInterrupt:
-            print("\n\nStopping monitor...")
+            log.info("Stopping monitor")
             break
-        except Exception as e:
-            print(f"Error: {e}")
-        
-        time.sleep(CHECK_INTERVAL)
+        except Exception as exc:
+            log.error("Cycle failed (%s); will continue", type(exc).__name__)
+        elapsed = time.monotonic() - started
+        log.info("Cycle finished in %.1fs", elapsed)
+        time.sleep(max(1, CHECK_INTERVAL - elapsed))
+
+
+if __name__ == "__main__":
+    logging.basicConfig(level=logging.INFO, force=True, format="%(asctime)s %(levelname)s %(message)s")
+    main()

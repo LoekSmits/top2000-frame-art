@@ -9,5 +9,5 @@ bashio::log.info "Starting Top 2000 Frame Art addon..."
 bashio::log.info "TV IP: ${TV_IP}"
 bashio::log.info "Check Interval: ${CHECK_INTERVAL} seconds"
 
-# Run the Python application
-python3 /app/app.py
+# Run the Python application with unbuffered logs
+exec python3 -u /app/app.py
