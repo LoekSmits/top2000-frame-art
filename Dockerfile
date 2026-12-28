@@ -32,6 +32,9 @@ COPY now_playing.py .
 COPY track_cover.py .
 COPY image_generator.py .
 COPY samsung_frame_upload.py .
+COPY presentation.py .
+COPY song_facts.py .
+COPY facts_seed.json .
 COPY run.sh .
 COPY resources/ ./resources/
 

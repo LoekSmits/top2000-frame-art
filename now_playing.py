@@ -251,3 +251,8 @@ _selector = SourceSelector()
 
 def get_now_playing(channel="npo-radio-2"):
     return _selector.get(channel)
+
+
+def get_cached_chart():
+    """The already validated in-memory schedule; never performs a request."""
+    return _selector.chart

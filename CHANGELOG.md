@@ -1,3 +1,14 @@
+# Top 2000 Frame Art – Fotoveilig 1.2.0
+
+- De positie linksboven blijft. De stijging/daling is vervangen door een Nederlandstalig achtergrondfeitje zonder kopje. Het tekstvlak groeit mee; het feitje verdwijnt na circa 90 seconden vanaf herkenning van het nummer (of eerder bij de volgende track).
+- De permanente, transparante rechterlijst toont alle geplande nummers in het betreffende uur. Actuele positie rood; alleen in deze sessie daadwerkelijk via livebron waargenomen voorbijgaande nummers krijgen een groen vinkje. Niet-bevestigde eerdere posities zijn grijs. Bij terugval op planning staat dit bij de uurlijst.
+- In het geplande nieuws-/uurwisselingsgat, zolang geen aantoonbaar nog lopende live-track voorgaat, verschijnt een groot centraal overzicht van het komende uur. Het is de officiële uurplanning, geen onafhankelijke detectie van het nieuws. Buiten het uurwisselingsgat wordt geen nieuwsweergave verzonnen.
+- 24 vooraf gecontroleerde, oorspronkelijk geformuleerde achtergrondverhalen met bron-URL's. Aanvullende Nederlandstalige muziekinformatie uit gestructureerde Wikidata/MusicBrainz-data wordt door een aparte achtergrondworker tot twee uur vooruit opgehaald, met exacte artiest/titel/type-controle, conservatieve matching, time-outs, rate limit/cooldown en opslag in /data/top2000_facts_v1.json. Geen API-sleutel of betaling nodig voor de nieuwe bronnen. Ontbrekende of dubbelzinnige informatie wordt overgeslagen. Niet alle 2.000 nummers hebben gegarandeerd een verhaal; de dekking en externe API's moeten in de praktijk worden beoordeeld.
+- Cache van de laatst gedownloade hoes voor extra beeldvarianten; geen herhaalde upload bij dezelfde weergave. Brede hoezen blijven tussen de zijpanelen door proportioneel te schalen. Bestaande foto-eigendom/verwijderlogica, NPO-bronkeuze, instellingen, resources, Last.fm en TV-time-outs ongewijzigd.
+- 48 offline tests geslaagd; 4K-voorbeeldweergaven op synthetische achtergrond gecontroleerd. Geen live HA/Samsung of externe metadata-runtimeproef vanuit deze omgeving; transparantie en leesbaarheid op de eigen tv controleren. Maak voor installatie een back-up van de add-on.
+
+---
+
 # Top 2000 Frame Art – Fotoveilig 1.1.9
 
 - Alleen de achtergrond van de ranginformatie (huidig nummer) krijgt een nog transparantere donkere tint van 10% in plaats van 35%. De achtergrond achter "Hierna gepland" behoudt de goedgekeurde weergave (35% tint en dezelfde vervaging).
