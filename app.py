@@ -25,7 +25,7 @@ def main():
     state = DisplayState()
     facts = FactCache()
     cover_key, cover_url_cached = None, None
-    log.info("Starting Top 2000 Frame Art - Fotoveilig 1.2.0")
+    log.info("Starting Top 2000 Frame Art - Fotoveilig 1.2.1")
     log.info("Check interval: %ss", CHECK_INTERVAL)
     while True:
         started = time.monotonic()
@@ -35,7 +35,7 @@ def main():
             now = datetime.now(timezone.utc)
             chart = get_cached_chart()
             if active_edition(now) and result.source != "unavailable":
-                facts.schedule(result.artist,result.song)
+                facts.schedule(result.artist,result.song,priority=0)
             if chart and active_edition(now)==chart.year:
                 # Prepare current and upcoming songs asynchronously. Only
                 # queue a bounded lookahead and keep completed data on disk.
@@ -73,6 +73,7 @@ def main():
                             content_id = upload_to_samsung_frame(TV_IP, path)
                             if content_id:
                                 last_display = key
+                                state.confirm(view, time.monotonic())
                                 log.info("Display updated: %s (%s hour entries; story %s)",
                                          "upcoming hour" if view.news else "music",
                                          len(view.rows), "shown" if view.fact else "hidden")

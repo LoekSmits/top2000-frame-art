@@ -3,6 +3,7 @@
 Editorial stories are original Dutch paraphrases with sources. Automatic
 fallback uses structured Wikidata/MusicBrainz metadata, never song lyrics.
 """
+import itertools
 import json
 import logging
 import os
@@ -16,7 +17,7 @@ import requests
 from now_playing import normalize, base_title
 
 log = logging.getLogger(__name__)
-USER_AGENT = "Top2000FrameArt-Fotoveilig/1.2.0 (https://github.com/LoekSmits/top2000-frame-art)"
+USER_AGENT = "Top2000FrameArt-Fotoveilig/1.2.1 (https://github.com/LoekSmits/top2000-frame-art)"
 HEADERS = {"User-Agent": USER_AGENT, "Accept": "application/json"}
 MAX_FACT = 360
 SONG_TYPES = {"Q7366","Q134556","Q207628","Q114586269","Q2188189"}
@@ -26,7 +27,11 @@ CACHE_PATH = "/data/top2000_facts_v1.json"
 SEED = Path(__file__).with_name("facts_seed.json")
 
 def identity(artist, song):
-    return normalize(artist) + "|" + normalize(base_title(song))
+    artist_key = normalize(artist)
+    # The official chart uses "en", while the live feed can use "&".
+    if artist_key in {"acdaendemunnik", "acdademunnik"}:
+        artist_key = "acdaendemunnik"
+    return artist_key + "|" + normalize(base_title(song))
 
 def names(entity):
     out = []
@@ -211,8 +216,10 @@ class FactCache:
         self.path=Path(path)
         self.metadata=metadata or Metadata()
         self.lock=threading.Lock()
-        self.pending=set()
-        self.jobs=queue.Queue(maxsize=60)
+        self.pending={}
+        self.inflight=set()
+        self.sequence=itertools.count()
+        self.jobs=queue.PriorityQueue(maxsize=60)
         self.entries={}
         try:
             data=json.loads(self.path.read_text(encoding="utf-8"))
@@ -243,17 +250,21 @@ class FactCache:
         with self.lock:
             return (self.seed.get(key) or self.entries.get(key,{ })).get("source","")
 
-    def schedule(self, artist, song):
+    def schedule(self, artist, song, priority=1):
         if not artist or not song:
             return
         key=identity(artist,song)
         with self.lock:
             saved=self.entries.get(key,{})
-            if key in self.seed or key in self.pending or saved.get("text") or saved.get("retry",0)>time.time():
+            if key in self.seed or key in self.inflight or saved.get("text") or saved.get("retry",0)>time.time():
                 return
+            pending=self.pending.get(key)
+            if pending is not None and pending[0]<=priority:
+                return
+            ticket=(priority,next(self.sequence))
             try:
-                self.jobs.put_nowait((key,artist,song))
-                self.pending.add(key)
+                self.jobs.put_nowait((*ticket,key,artist,song))
+                self.pending[key]=ticket
             except queue.Full:
                 pass
 
@@ -268,19 +279,26 @@ class FactCache:
 
     def worker(self):
         while True:
-            key,artist,song=self.jobs.get()
+            priority,sequence,key,artist,song=self.jobs.get()
             try:
+                with self.lock:
+                    if self.pending.get(key)!=(priority,sequence):
+                        continue
+                    self.pending.pop(key)
+                    self.inflight.add(key)
                 try:
                     result=self.metadata.lookup(artist,song)
                     row={"text":result[0],"source":result[1]} if result else {"retry":time.time()+NEGATIVE_TTL}
                     if result:
                         log.info("Song information cached: %s - %s (%s)",artist,song,result[1])
+                    else:
+                        log.info("No verified song information: %s - %s",artist,song)
                 except Exception as exc:
                     row={"retry":time.time()+ERROR_TTL}
                     log.warning("Song information temporarily unavailable (%s)",type(exc).__name__)
                 with self.lock:
                     self.entries[key]=row
-                    self.pending.discard(key)
+                    self.inflight.discard(key)
                 # Disk IO is only done by the worker, not by the renderer.
                 self.save()
             finally:

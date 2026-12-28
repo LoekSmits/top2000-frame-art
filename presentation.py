@@ -23,7 +23,7 @@ class Presentation:
 class DisplayState:
     def __init__(self):
         self.current = None
-        self.first_seen = 0.0
+        self.fact_shown_at = None
         self.observed = set()
         self.edition = None
 
@@ -68,10 +68,11 @@ class DisplayState:
             rows = tuple((r[1], r[2], r[3], "upcoming") for r in news_rows)
             heading = f"Komend uur  {start:%H:%M} – {start+timedelta(hours=1):%H:%M}"
             self.current = None
+            self.fact_shown_at = None
             return Presentation(True, rows, heading, "", ("news", start.isoformat(), rows))
         identity = track_key(result) if result.source != "unavailable" else None
         if identity != self.current:
-            self.current, self.first_seen = identity, clock
+            self.current, self.fact_shown_at = identity, None
         if result.source == "live" and result.rank is not None:
             try:
                 if parse_time(result.from_time) <= now <= parse_time(result.until):
@@ -79,7 +80,7 @@ class DisplayState:
             except (TypeError, AttributeError, ValueError):
                 pass
         fact = ""
-        if edition and identity and clock - self.first_seen < FACT_SECONDS:
+        if edition and identity and (self.fact_shown_at is None or clock - self.fact_shown_at < FACT_SECONDS):
             fact = fact_lookup(result.artist, result.song) or ""
         start, hour = self._chart_hour(result, chart, now)
         rows = []
@@ -97,3 +98,8 @@ class DisplayState:
         rows = tuple(rows)
         return Presentation(False, rows, heading, fact,
                             ("music", result.display_key, rows, heading, fact))
+
+    def confirm(self, view, clock):
+        """Start the story timer only once the rendered image reached the TV."""
+        if view.fact and not view.news and self.fact_shown_at is None:
+            self.fact_shown_at = clock

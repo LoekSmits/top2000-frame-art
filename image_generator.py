@@ -183,15 +183,21 @@ def _hour_sidebar(img, heading, rows):
     _panel_text(draw,(x+30,y+22),title,font=font,fill="white")
     for i,(rank,artist,song,status) in enumerate(rows):
         yy=y+95+i*row_h
-        if status=="current":
+        if status in ("current", "played", "past"):
+            tint, opacity, accent = {
+                "current": ("#A81528", 0.54, "#FF596D"),
+                "played": ("#085F39", 0.36, "#70FF9E"),
+                "past": ("#704109", 0.26, "#FFD07B"),
+            }[status]
             box=(x+16,yy,x+w-16,yy+row_h-3)
             region=img.crop(box)
-            img.paste(Image.blend(region,Image.new("RGB",region.size,"#A81528"),0.54),(box[0],box[1]))
+            img.paste(Image.blend(region,Image.new("RGB",region.size,tint),opacity),(box[0],box[1]))
             draw=ImageDraw.Draw(img)
+            draw.rounded_rectangle((x+15,yy+3,x+25,yy+row_h-6),radius=4,fill=accent)
         if i:
             draw.line((x+25,yy-2,x+w-25,yy-2),fill="#77777B",width=1)
         marker="✓ " if status=="played" else "▸ " if status=="current" else ""
-        color="#9CE5A9" if status=="played" else "#D0D0D3" if status=="past" else "white"
+        color="#ABFFC5" if status=="played" else "#FFE0A4" if status=="past" else "white"
         # Artist & position on the first line and title on the second.
         # Shrink for longer hours, never clip into the next row.
         size=min(47,max(19,(row_h-6)//2))

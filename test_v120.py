@@ -31,6 +31,7 @@ class TestPresentation(unittest.TestCase):
         return self.state.make(self.selector.select(now,live),self.chart,now,clock,self.fact)
     def test_sidebar_permanent_and_fact_expires(self):
         a=self.make(self.now)
+        self.state.confirm(a,0)
         b=self.make(self.now+timedelta(seconds=30),clock=30)
         c=self.make(self.now+timedelta(seconds=90),clock=90)
         self.assertEqual(a.key,b.key)
@@ -42,7 +43,8 @@ class TestPresentation(unittest.TestCase):
         self.assertEqual([r[3] for r in a.rows],["past","current","upcoming","upcoming"])
         self.assertIn("planning",a.heading)
     def test_source_switch_does_not_restart_story_timer(self):
-        self.make(self.now)
+        a=self.make(self.now)
+        self.state.confirm(a,0)
         live=NowPlaying("id","I Follow Rivers","Triggerfinger",
                         "2026-12-27T08:27:14+01:00","2026-12-27T08:31:00+01:00")
         b=self.make(self.now+timedelta(seconds=95),live,95)
@@ -79,8 +81,11 @@ class TestPresentation(unittest.TestCase):
     def test_late_story_same_track_then_hidden(self):
         result=self.selector.select(self.now,None)
         self.assertFalse(self.state.make(result,self.chart,self.now,0,lambda *_:"").fact)
-        self.assertTrue(self.state.make(result,self.chart,self.now,25,self.fact).fact)
-        self.assertFalse(self.state.make(result,self.chart,self.now,90,self.fact).fact)
+        late=self.state.make(result,self.chart,self.now,125,self.fact)
+        self.assertTrue(late.fact)
+        self.state.confirm(late,130)
+        self.assertTrue(self.state.make(result,self.chart,self.now,219,self.fact).fact)
+        self.assertFalse(self.state.make(result,self.chart,self.now,220,self.fact).fact)
 
 class TestFacts(unittest.TestCase):
     def test_curated_versions_exact_and_sources(self):

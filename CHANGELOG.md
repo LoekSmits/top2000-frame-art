@@ -1,3 +1,12 @@
+# Top 2000 Frame Art – Fotoveilig 1.2.1
+
+- De uurplanning krijgt duidelijke kleuraccenten op de echte tv: rood voor actueel, groen met vinkje voor via livebron bevestigde eerdere nummers, amber voor volgens de planning gepasseerde nummers en wit voor komende nummers. De transparante tinten en de caféachtergrond blijven zichtbaar; amber is geen bewijs dat een plaat werkelijk gedraaid is.
+- Het feitje blijft tot het einde van het nummer of 90 seconden vanaf een bevestigde upload naar de tv staan. Ook als de achtergrondinformatie pas later binnenkomt, kan die nog verschijnen. Het huidige nummer krijgt voorrang boven vooraf ingeplande zoekopdrachten; dubbele zoekopdrachten worden overgeslagen en ontbrekende informatie krijgt een duidelijke logregel.
+- Uitbreiding naar 53 gecontroleerde Nederlandse achtergrondfeitjes met bron-URL's, waaronder de volledige NPO-uurplanning van 28 december 2026 21:00–22:00. Redactionele feitjes zijn niet afhankelijk van een netwerkverzoek. De automatische Wikidata/MusicBrainz-verrijking blijft beschikbaar, maar dekking voor alle 2.000 nummers is niet gegarandeerd. Geen verzonnen feiten.
+- 52 offline tests geslaagd; de kleuren in de rechterlijst, de prioriteitswachtrij, de feit-timer en de nieuwe feitenbank zijn getest. De NPO-bronkeuze, bestaande albumhoezen, nieuwsweergave en fotobeveiliging zijn ongewijzigd. Controle op de echte tv volgt; adviseer een app-back-up vóór een update.
+
+---
+
 # Top 2000 Frame Art – Fotoveilig 1.2.0
 
 - De positie linksboven blijft. De stijging/daling is vervangen door een Nederlandstalig achtergrondfeitje zonder kopje. Het tekstvlak groeit mee; het feitje verdwijnt na circa 90 seconden vanaf herkenning van het nummer (of eerder bij de volgende track).
