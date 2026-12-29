@@ -1,13 +1,13 @@
 """Display state independent of networking and Samsung uploads."""
 from dataclasses import dataclass
 from datetime import timedelta
-from now_playing import CET, active_edition, parse_time, normalize, base_title
+from now_playing import CET, active_edition, parse_time, normalize, base_title, artist_key
 
 FACT_SECONDS = 90
 MAX_NEWS_GAP = timedelta(minutes=12)
 
 def track_key(track):
-    return (normalize(track.artist), normalize(base_title(track.song)))
+    return (artist_key(track.artist), normalize(base_title(track.song)))
 
 def hour_start(now):
     return now.astimezone(CET).replace(minute=0, second=0, microsecond=0)

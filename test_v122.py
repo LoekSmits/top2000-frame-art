@@ -5,7 +5,7 @@ from unittest.mock import Mock, patch
 from test_v116 import fixture
 from now_playing import Chart
 from npo_facts import extract_fact, validated_url
-from song_facts import FactCache, Metadata, ProviderUnavailable, identity
+from song_facts import FactCache, Metadata, ProviderUnavailable, identity, LOOKUP_VERSION
 import json
 
 PATH = "/muziek/nummers/01974d52-88de-7218-9922-f671637161c9/how-my-heart-was-won"
@@ -44,9 +44,9 @@ class Test122(unittest.TestCase):
 
     def test_http_and_source_fallback(self):
         m=Metadata()
-        with patch.object(m,"request",return_value=Mock(content=page("De single ontstond tijdens een sessie in een oude studio.").encode(),headers={"Content-Type":"text/html; charset=utf-8"})) as fetch:
+        with patch.object(m.catalog,"html",return_value=page("De single ontstond tijdens een sessie in een oude studio.")) as fetch:
             self.assertIn("NPO Radio 2",m.npo("DI-RECT","How My Heart Was Won",PATH)[0])
-            fetch.assert_called_once_with("https://www.nporadio2.nl"+PATH,html=True)
+            fetch.assert_called_once_with("https://www.nporadio2.nl"+PATH)
         with patch.object(m,"npo",side_effect=ProviderUnavailable("NPO temporarily unavailable")),patch.object(m,"wikidata",return_value=None),patch.object(m,"musicbrainz",return_value=("Een feit.","https://musicbrainz.org/test")):
             self.assertEqual(m.lookup("A","B",PATH)[0],"Een feit.")
         with patch.object(m,"npo",return_value=None),patch.object(m,"wikidata",side_effect=ProviderUnavailable("cooldown")),patch.object(m,"musicbrainz",return_value=None):
@@ -56,7 +56,7 @@ class Test122(unittest.TestCase):
     def test_cache_migration_and_curated_facts(self):
         with tempfile.TemporaryDirectory() as tmp:
             path=Path(tmp)/"facts.json"
-            path.write_text(json.dumps({"a|b":{"retry":99999999999},"c|d":{"text":"Bestaand feit","source":"https://example.test"},"e|f":{"retry":99999999999,"lookup_version":2}}))
+            path.write_text(json.dumps({"a|b":{"retry":99999999999},"c|d":{"text":"Bestaand feit","source":"https://example.test"},"e|f":{"retry":99999999999,"lookup_version":LOOKUP_VERSION}}))
             f=FactCache(path,start_worker=False)
             f.schedule("A","B",detail_url=PATH)
             f.schedule("E","F")
@@ -75,5 +75,5 @@ class Test122(unittest.TestCase):
             row=f.entries[identity("A","B")]
             import time
             self.assertLess(row["retry"]-time.time(),180)
-            self.assertEqual(row["lookup_version"],2)
+            self.assertEqual(row["lookup_version"],LOOKUP_VERSION)
             meta.lookup.assert_called_once_with("A","B",detail_url=PATH)

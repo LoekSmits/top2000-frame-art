@@ -35,6 +35,8 @@ COPY samsung_frame_upload.py .
 COPY presentation.py .
 COPY song_facts.py .
 COPY npo_facts.py .
+COPY catalog.py .
+COPY cover_cache.py .
 COPY facts_seed.json .
 COPY run.sh .
 COPY resources/ ./resources/

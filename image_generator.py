@@ -248,7 +248,7 @@ def _news_view(img, heading, rows):
 def create_now_playing_image(artist, title, cover_url, output_path=None,
                              rank=None, previous=None, movement=None, source="live",
                              next_artist=None, next_song=None, *, rich_layout=False, fact="",
-                             hour_rows=(), hour_heading="", news=False):
+                             hour_rows=(), hour_heading="", news=False, prepared_cover=None):
     output_path = output_path or DEFAULT_OUTPUT
 
     with Image.open(BACKGROUND_IMAGE) as original:
@@ -263,7 +263,17 @@ def create_now_playing_image(artist, title, cover_url, output_path=None,
 
     # Keep the cover prominent. If none can be retrieved, show the current
     # track info on the café background instead of retaining the older track.
-    cover = _cached_cover(cover_url)
+    cover = None
+    if prepared_cover:
+        try:
+            with Image.open(prepared_cover) as original:
+                cover = original.convert("RGB")
+                scale = min(HEIGHT / cover.height, 3000 / cover.width)
+                cover = cover.resize((int(cover.width * scale),int(cover.height * scale)),Image.Resampling.LANCZOS)
+        except (OSError,ValueError):
+            print("Prepared cover unavailable")
+    elif cover_url:
+        cover = _cached_cover(cover_url)
     if cover:
         if rich_layout and cover.width > 2160:
             # Panoramic covers still fit between the two side panels;

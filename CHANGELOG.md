@@ -1,3 +1,12 @@
+# Top 2000 Frame Art – Fotoveilig 1.2.3
+
+- Albumhoezen worden voor de huidige plaat en de komende twee uur voorbereid in een begrensde lokale cache. Als de feed of planning geen bruikbare hoes levert, wordt de officiële NPO-nummerpagina gecontroleerd, zo nodig opgezocht op artiest en titel. Last.fm blijft reservebron. Dezelfde NPO-catalogus ondersteunt het vooraf ophalen van weetjes. Alleen passende artiest/titel en geldige afbeeldingsbestanden worden geaccepteerd. Bij een mislukte bron wordt de huidige plaat zonder hoes getoond; zodra de juiste hoes beschikbaar is, verschijnt die alsnog.
+- Werkelijk gemelde begin- en eindtijden krijgen voorrang, zonder 60 seconden uitloop voor een verlopen nummer. De publieke website-feed is een extra route bij verouderde livegegevens en rond de overgang. Bij ontbrekende verse gegevens blijft de herkenbare planning een schatting; er is geen vaste tijdcorrectie. Rond de overgang is de controlefrequentie maximaal om de 5 seconden voor zover de netwerkverzoeken dit toelaten.
+- Logboek vermeldt verschil tussen werkelijk gemelde starttijd en planning, duur tot bevestigde TV-weergave en dekking van voorbereide hoezen/verhalen. Geen wijziging aan de vormgeving of fotobeveiliging.
+- 69 offline tests geslaagd; de NPO-zoekpagina en daadwerkelijke tijdgegevens zijn handmatig bekeken. De HTTP-respons en vertraging vanuit het Home Assistant-netwerk, de volledige uitrol op The Frame en de dekking voor alle resterende platen moeten nog in de praktijk worden vastgesteld.
+
+---
+
 # Top 2000 Frame Art – Fotoveilig 1.2.2
 
 - De officiële NPO-nummerkoppeling uit de bestaande Top 2000-planning is nu een extra achtergrondinformatiebron. Alleen de passende artiest/titel en één korte, feitelijke, toegeschreven passage uit de nummerbeschrijving worden geaccepteerd. Geen songteksten of media; daarna blijven Wikidata en MusicBrainz als onafhankelijke reservebronnen beschikbaar.

@@ -169,12 +169,15 @@ class TestApp(unittest.TestCase):
         now=dt("2026-12-27T08:28:00")
         chart=make_chart()
         result=chart.at(now)
-        track_cover=types.SimpleNamespace(get_track_cover=lambda *a:None)
+        from track_cover import get_track_cover
+        track_cover=types.SimpleNamespace(get_track_cover=get_track_cover)
         with patch.dict(sys.modules,{"track_cover":track_cover}):
             import app
+            covers=Mock()
+            covers.get.return_value=None
             facts=Mock()
             facts.get.return_value="Een feit."
-            with patch.object(app,"FactCache",return_value=facts),patch.object(app,"get_now_playing",return_value=result),patch.object(app,"get_cached_chart",return_value=chart),patch.object(app,"datetime") as clock,patch.object(app,"check_artmode",return_value=True),patch.object(app,"create_now_playing_image",return_value="test.jpg") as render,patch.object(app,"upload_to_samsung_frame",return_value="new") as upload,patch.object(app.time,"sleep",side_effect=[None,KeyboardInterrupt]):
+            with patch.object(app,"CoverCache",return_value=covers),patch.object(app,"FactCache",return_value=facts),patch.object(app,"get_now_playing",return_value=result),patch.object(app,"get_cached_chart",return_value=chart),patch.object(app,"datetime") as clock,patch.object(app,"check_artmode",return_value=True),patch.object(app,"create_now_playing_image",return_value="test.jpg") as render,patch.object(app,"upload_to_samsung_frame",return_value="new") as upload,patch.object(app.time,"sleep",side_effect=[None,KeyboardInterrupt]):
                 clock.now.return_value=now
                 with self.assertRaises(KeyboardInterrupt):
                     app.main()

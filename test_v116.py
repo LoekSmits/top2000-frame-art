@@ -79,11 +79,12 @@ class TestSource(unittest.TestCase):
         self.assertEqual(selected.source, "live")
         self.assertIsNone(selected.rank)
 
-    def test_expired_song_grace(self):
+    def test_expired_song_never_live(self):
         live = NowPlaying("live", "Song", "Artist", "2026-12-27T08:25:00+01:00",
                           "2026-12-27T08:35:15+01:00")
-        self.assertTrue(is_fresh(live, self.now))
-        self.assertFalse(is_fresh(live, self.now + timedelta(seconds=20)))
+        self.assertTrue(is_fresh(live, dt("2026-12-27T08:35:14")))
+        self.assertFalse(is_fresh(live, dt("2026-12-27T08:35:15")))
+        self.assertFalse(is_fresh(live, self.now))
 
     def test_no_current_data(self):
         self.selector.chart = None

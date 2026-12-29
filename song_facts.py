@@ -15,16 +15,16 @@ from urllib.parse import urlsplit
 from pathlib import Path
 import requests
 from now_playing import normalize, base_title
-from npo_facts import validated_url, extract_fact
+from catalog import Catalog, CatalogUnavailable
 
 log = logging.getLogger(__name__)
-USER_AGENT = "Top2000FrameArt-Fotoveilig/1.2.2 (https://github.com/LoekSmits/top2000-frame-art)"
+USER_AGENT = "Top2000FrameArt-Fotoveilig/1.2.3 (https://github.com/LoekSmits/top2000-frame-art)"
 HEADERS = {"User-Agent": USER_AGENT, "Accept": "application/json"}
 MAX_FACT = 360
 SONG_TYPES = {"Q7366","Q134556","Q207628","Q114586269","Q2188189"}
 NEGATIVE_TTL = 86400
 ERROR_TTL = 120
-LOOKUP_VERSION = 2
+LOOKUP_VERSION = 3
 PROVIDER_ERRORS = (getattr(requests, 'RequestException', OSError), ValueError, TypeError, KeyError, RuntimeError)
 
 class ProviderUnavailable(RuntimeError):
@@ -75,7 +75,8 @@ def fact_text(sentences):
     return result
 
 class Metadata:
-    def __init__(self):
+    def __init__(self, catalog=None):
+        self.catalog = catalog or Catalog()
         self.next_request = 0.0
         self.blocked_until = {}
 
@@ -223,22 +224,12 @@ class Metadata:
         return None
 
     def npo(self, artist, song, detail_url):
-        url=validated_url(detail_url)
-        if not url:
-            return None
-        response=self.request(url,html=True)
-        if response is None:
-            return None
-        if len(response.content)>2_000_000 or "text/html" not in response.headers.get("Content-Type","").lower():
-            return None
-        fact=extract_fact(response.content.decode("utf-8",errors="replace"),artist,song)
-        return (fact,url) if fact else None
+        record=self.catalog.get(artist,song,detail_url)
+        return (record.fact,record.url) if record and record.fact else None
 
     def lookup(self, artist, song, detail_url=None):
         # A failed source never prevents independent alternatives being tried.
-        providers=[]
-        if validated_url(detail_url):
-            providers.append(("NPO",lambda: self.npo(artist,song,detail_url)))
+        providers=[("NPO",lambda: self.npo(artist,song,detail_url))]
         providers.extend((("Wikidata",lambda: self.wikidata(artist,song)),
                           ("MusicBrainz",lambda: self.musicbrainz(artist,song))))
         failures=[]
@@ -248,7 +239,7 @@ class Metadata:
                 if result:
                     return result
             except PROVIDER_ERRORS as exc:
-                reason=str(exc) if isinstance(exc,ProviderUnavailable) else type(exc).__name__
+                reason=str(exc) if isinstance(exc,(ProviderUnavailable,CatalogUnavailable)) else type(exc).__name__
                 failures.append(f"{name}: {reason}")
                 log.debug("Song information failed: %s - %s (%s)",artist,song,failures[-1])
         if failures:
@@ -341,7 +332,7 @@ class FactCache:
                         log.info("No verified song information: %s - %s",artist,song)
                 except Exception as exc:
                     row={"retry":time.time()+ERROR_TTL,"lookup_version":LOOKUP_VERSION}
-                    reason=str(exc) if isinstance(exc,ProviderUnavailable) else type(exc).__name__
+                    reason=str(exc) if isinstance(exc,(ProviderUnavailable,CatalogUnavailable)) else type(exc).__name__
                     log.warning("Song information temporarily unavailable: %s - %s (%s)",artist,song,reason)
                 with self.lock:
                     self.entries[key]=row

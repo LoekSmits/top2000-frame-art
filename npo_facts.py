@@ -3,7 +3,7 @@ Never read media, lyrics, artist biographies, scripts or unrelated pages.
 """
 from html.parser import HTMLParser
 import re
-from now_playing import normalize, base_title
+from now_playing import normalize, base_title, same_track
 
 NPO = "https://www.nporadio2.nl"
 PATH = re.compile(r"/muziek/nummers/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}/[a-zA-Z0-9_-]+")
@@ -22,8 +22,13 @@ class TrackPage(HTMLParser):
         self.stack = []
         self.heading = []
         self.paragraphs = []
+        self.images = []
 
     def handle_starttag(self, tag, attrs):
+        if tag == "img":
+            at = dict(attrs)
+            if any(WRAPPER in frame[1] or frame[0] == "main" for frame in self.stack):
+                self.images.append((at.get("alt", ""), at.get("src","")))
         if tag in VOID:
             if tag == "br" and self.stack and self.stack[-1][2] is not None:
                 self.stack[-1][2].append(" ")
@@ -62,13 +67,20 @@ FACTUAL = re.compile(r"\b(?:opgenom\w*|opname\w*|uitgebracht|verscheen|verschijn
 STORY = re.compile(r"\b(?:geïnspireerd|inspiratie|ontstond|ontstaan|film\w*|videoclip|studio\w*|cover|televisie\w*|samenwerk\w*)\b", re.I)
 EXCLUDE = re.compile(r"\b(?:songtekst\w*|lyrics?|refrein\w*|couplet\w*|zingt|gezongen|woorden|tekst|zinnetje|zegt|vertelt|quote|top\s*2000|nummer\s*1|hitlijst|notering\w*|positie\w*|plaats\w*|gestegen|gedaald|luister|bekijk|klik|cookies)\b", re.I)
 
-def extract_fact(html, artist, song):
+def verified_page(html, artist, song):
     page = TrackPage()
     page.feed(html)
     heading = " ".join("".join(page.heading).split())
     # NPO H1 contains title followed by artist; allow only known version suffixes.
     parts = heading.rsplit(" - ", 1)
-    if len(parts) != 2 or normalize(base_title(parts[0])) != normalize(base_title(song)) or normalize(parts[1]) != normalize(artist):
+    if len(parts) != 2 or not same_track(artist,song,parts[1],parts[0]):
+        return None
+    return page
+
+
+def extract_fact(html, artist, song):
+    page=verified_page(html,artist,song)
+    if not page:
         return None
     options = []
     for paragraph in page.paragraphs:
