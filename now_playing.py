@@ -107,6 +107,7 @@ class Chart:
             raise ValueError("Wrong chart edition")
         self.year = year
         rows = []
+        detail_urls = {}
         for entry in payload["positions"]:
             pos, track = entry["position"], entry["track"]
             start = parse_time(entry["broadcastTime"]).astimezone(CET)
@@ -121,6 +122,9 @@ class Chart:
             previous = pos.get("previous")
             previous = previous if type(previous) == int and previous > 0 else None
             cover = track.get("coverUrl")
+            detail = track.get("detailUrl")
+            if isinstance(detail, str) and re.fullmatch(r"/muziek/nummers/[0-9a-fA-F-]{36}/[a-zA-Z0-9_-]+", detail):
+                detail_urls[rank] = detail
             rows.append((start, rank, artist, song, previous, pos.get("type"), cover))
         rows.sort(key=lambda row: row[0])
         if len(rows) != 2000 or {row[1] for row in rows} != set(range(1, 2001)):
@@ -128,6 +132,7 @@ class Chart:
         if any(a[0] >= b[0] for a, b in zip(rows, rows[1:])):
             raise ValueError("Ambiguous broadcast times")
         self.rows = rows
+        self.detail_urls = detail_urls
         self.starts = [row[0] for row in rows]
 
     def _track(self, index):

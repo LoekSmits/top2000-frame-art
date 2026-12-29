@@ -1,3 +1,12 @@
+# Top 2000 Frame Art – Fotoveilig 1.2.2
+
+- De officiële NPO-nummerkoppeling uit de bestaande Top 2000-planning is nu een extra achtergrondinformatiebron. Alleen de passende artiest/titel en één korte, feitelijke, toegeschreven passage uit de nummerbeschrijving worden geaccepteerd. Geen songteksten of media; daarna blijven Wikidata en MusicBrainz als onafhankelijke reservebronnen beschikbaar.
+- Tijdelijke brondienstenfouten worden niet meer als definitief ontbrekend verhaal opgeslagen. Nieuwe foutregels noemen artiest, titel en bron; bij HTTP 429/503 respecteert de worker per bron een afkoelperiode. Negatieve cache-items uit eerdere versies worden eenmalig opnieuw beoordeeld; goede bestaande feitjes blijven bewaard.
+- 63 vooraf gecontroleerde, in eigen woorden geschreven verhalen (10 extra, onder andere Whitney Houston, Dire Straits, DI-RECT, Édith Piaf en de direct volgende nummers). Verhalen met een bron-URL komen uit de lokale feitenbank zonder afhankelijkheid van een live zoekactie.
+- 58 offline tests geslaagd; de beeldweergave, 90-seconden-timer, uurlijst, afspeeldetectie en Samsung-fotobeveiliging zijn niet gewijzigd. De NPO-pagina's bevatten niet altijd een beschrijving en de extractie is bewust conservatief; alle 2.000 nummers zijn nog niet gedekt. Praktijktest van de nieuwe NPO-bron op Home Assistant volgt.
+
+---
+
 # Top 2000 Frame Art – Fotoveilig 1.2.1
 
 - De uurplanning krijgt duidelijke kleuraccenten op de echte tv: rood voor actueel, groen met vinkje voor via livebron bevestigde eerdere nummers, amber voor volgens de planning gepasseerde nummers en wit voor komende nummers. De transparante tinten en de caféachtergrond blijven zichtbaar; amber is geen bewijs dat een plaat werkelijk gedraaid is.

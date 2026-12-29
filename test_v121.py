@@ -23,7 +23,7 @@ class Test121(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             c=FactCache(Path(tmp)/'facts.json',start_worker=False)
             c.schedule('First','Track');c.schedule('Current','Song');c.schedule('Current','Song',priority=0)
-            item=c.jobs.get_nowait();self.assertEqual(item[2:],('current|song','Current','Song'))
+            item=c.jobs.get_nowait();self.assertEqual(item[2:],('current|song','Current','Song',None))
             self.assertEqual(c.pending['current|song'],item[:2]);c.jobs.task_done()
             self.assertEqual(c.jobs.qsize(),2)
             c.schedule('Current','Song',priority=0);self.assertEqual(c.jobs.qsize(),2)

@@ -15,14 +15,20 @@ from urllib.parse import urlsplit
 from pathlib import Path
 import requests
 from now_playing import normalize, base_title
+from npo_facts import validated_url, extract_fact
 
 log = logging.getLogger(__name__)
-USER_AGENT = "Top2000FrameArt-Fotoveilig/1.2.1 (https://github.com/LoekSmits/top2000-frame-art)"
+USER_AGENT = "Top2000FrameArt-Fotoveilig/1.2.2 (https://github.com/LoekSmits/top2000-frame-art)"
 HEADERS = {"User-Agent": USER_AGENT, "Accept": "application/json"}
 MAX_FACT = 360
 SONG_TYPES = {"Q7366","Q134556","Q207628","Q114586269","Q2188189"}
 NEGATIVE_TTL = 86400
-ERROR_TTL = 900
+ERROR_TTL = 120
+LOOKUP_VERSION = 2
+PROVIDER_ERRORS = (getattr(requests, 'RequestException', OSError), ValueError, TypeError, KeyError, RuntimeError)
+
+class ProviderUnavailable(RuntimeError):
+    pass
 CACHE_PATH = "/data/top2000_facts_v1.json"
 SEED = Path(__file__).with_name("facts_seed.json")
 
@@ -73,24 +79,38 @@ class Metadata:
         self.next_request = 0.0
         self.blocked_until = {}
 
-    def get(self, url, params):
+    def request(self, url, params=None, html=False):
         # One worker, at most one network request per ~1.2 seconds, no
         # polling or retry loops. A request never blocks the TV cycle.
         host=urlsplit(url).netloc
         if self.blocked_until.get(host,0)>time.monotonic():
-            raise RuntimeError("Provider cooling down")
+            raise ProviderUnavailable(f"{host}: cooldown")
         delay = self.next_request - time.monotonic()
         if delay > 0:
             time.sleep(delay)
         self.next_request = time.monotonic() + 1.2
-        response = requests.get(url, params=params, headers=HEADERS, timeout=(3,7))
+        headers = {**HEADERS, "Accept": "text/html"} if html else HEADERS
+        response = requests.get(url, params=params, headers=headers, timeout=(3,7),
+                                allow_redirects=not html)
         if response.status_code in (429,503):
             try:
                 retry=float(response.headers.get("Retry-After","300"))
             except ValueError:
                 retry=300
-            self.blocked_until[host]=time.monotonic()+max(300,min(1800,retry))
+            cooldown=max(300,min(1800,retry))
+            self.blocked_until[host]=time.monotonic()+cooldown
+            log.warning("Song information provider %s: HTTP %s, cooling down %.0fs",
+                        host,response.status_code,cooldown)
+            raise ProviderUnavailable(f"{host}: HTTP {response.status_code}")
+        if html and response.status_code in (404,410):
+            return None
         response.raise_for_status()
+        if html and response.status_code != 200:
+            raise ProviderUnavailable(f"{host}: HTTP {response.status_code}")
+        return response
+
+    def get(self, url, params):
+        response=self.request(url,params)
         data=response.json()
         if not isinstance(data,dict) or data.get("error"):
             raise ValueError("Invalid metadata response")
@@ -202,14 +222,39 @@ class Metadata:
             return sentence, "https://musicbrainz.org/recording/"+r["id"]
         return None
 
-    def lookup(self, artist, song):
-        try:
-            result=self.wikidata(artist,song)
-            if result:
-                return result
-        except (requests.RequestException, ValueError, TypeError, KeyError, RuntimeError) as exc:
-            log.debug("Wikidata lookup failed (%s)",type(exc).__name__)
-        return self.musicbrainz(artist,song)
+    def npo(self, artist, song, detail_url):
+        url=validated_url(detail_url)
+        if not url:
+            return None
+        response=self.request(url,html=True)
+        if response is None:
+            return None
+        if len(response.content)>2_000_000 or "text/html" not in response.headers.get("Content-Type","").lower():
+            return None
+        fact=extract_fact(response.content.decode("utf-8",errors="replace"),artist,song)
+        return (fact,url) if fact else None
+
+    def lookup(self, artist, song, detail_url=None):
+        # A failed source never prevents independent alternatives being tried.
+        providers=[]
+        if validated_url(detail_url):
+            providers.append(("NPO",lambda: self.npo(artist,song,detail_url)))
+        providers.extend((("Wikidata",lambda: self.wikidata(artist,song)),
+                          ("MusicBrainz",lambda: self.musicbrainz(artist,song))))
+        failures=[]
+        for name,fetch in providers:
+            try:
+                result=fetch()
+                if result:
+                    return result
+            except PROVIDER_ERRORS as exc:
+                reason=str(exc) if isinstance(exc,ProviderUnavailable) else type(exc).__name__
+                failures.append(f"{name}: {reason}")
+                log.debug("Song information failed: %s - %s (%s)",artist,song,failures[-1])
+        if failures:
+            # Don't cache a temporary outage as a definitive 24-hour miss.
+            raise ProviderUnavailable("; ".join(failures))
+        return None
 
 class FactCache:
     def __init__(self, path=CACHE_PATH, metadata=None, start_worker=True):
@@ -226,7 +271,8 @@ class FactCache:
             if isinstance(data,dict):
                 self.entries={k:v for k,v in data.items() if isinstance(v,dict) and
                               isinstance(v.get("retry",0),(int,float)) and
-                              isinstance(v.get("text",""),str)}
+                              isinstance(v.get("text",""),str) and
+                              (v.get("text") or v.get("lookup_version")==LOOKUP_VERSION)}
         except (OSError,ValueError):
             pass
         self.seed={}
@@ -250,7 +296,7 @@ class FactCache:
         with self.lock:
             return (self.seed.get(key) or self.entries.get(key,{ })).get("source","")
 
-    def schedule(self, artist, song, priority=1):
+    def schedule(self, artist, song, priority=1, detail_url=None):
         if not artist or not song:
             return
         key=identity(artist,song)
@@ -263,7 +309,7 @@ class FactCache:
                 return
             ticket=(priority,next(self.sequence))
             try:
-                self.jobs.put_nowait((*ticket,key,artist,song))
+                self.jobs.put_nowait((*ticket,key,artist,song,detail_url))
                 self.pending[key]=ticket
             except queue.Full:
                 pass
@@ -279,7 +325,7 @@ class FactCache:
 
     def worker(self):
         while True:
-            priority,sequence,key,artist,song=self.jobs.get()
+            priority,sequence,key,artist,song,detail_url=self.jobs.get()
             try:
                 with self.lock:
                     if self.pending.get(key)!=(priority,sequence):
@@ -287,15 +333,16 @@ class FactCache:
                     self.pending.pop(key)
                     self.inflight.add(key)
                 try:
-                    result=self.metadata.lookup(artist,song)
-                    row={"text":result[0],"source":result[1]} if result else {"retry":time.time()+NEGATIVE_TTL}
+                    result=self.metadata.lookup(artist,song,detail_url=detail_url)
+                    row={"text":result[0],"source":result[1]} if result else {"retry":time.time()+NEGATIVE_TTL,"lookup_version":LOOKUP_VERSION}
                     if result:
                         log.info("Song information cached: %s - %s (%s)",artist,song,result[1])
                     else:
                         log.info("No verified song information: %s - %s",artist,song)
                 except Exception as exc:
-                    row={"retry":time.time()+ERROR_TTL}
-                    log.warning("Song information temporarily unavailable (%s)",type(exc).__name__)
+                    row={"retry":time.time()+ERROR_TTL,"lookup_version":LOOKUP_VERSION}
+                    reason=str(exc) if isinstance(exc,ProviderUnavailable) else type(exc).__name__
+                    log.warning("Song information temporarily unavailable: %s - %s (%s)",artist,song,reason)
                 with self.lock:
                     self.entries[key]=row
                     self.inflight.discard(key)

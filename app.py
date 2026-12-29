@@ -25,7 +25,7 @@ def main():
     state = DisplayState()
     facts = FactCache()
     cover_key, cover_url_cached = None, None
-    log.info("Starting Top 2000 Frame Art - Fotoveilig 1.2.1")
+    log.info("Starting Top 2000 Frame Art - Fotoveilig 1.2.2")
     log.info("Check interval: %ss", CHECK_INTERVAL)
     while True:
         started = time.monotonic()
@@ -35,13 +35,14 @@ def main():
             now = datetime.now(timezone.utc)
             chart = get_cached_chart()
             if active_edition(now) and result.source != "unavailable":
-                facts.schedule(result.artist,result.song,priority=0)
+                facts.schedule(result.artist,result.song,priority=0,
+                               detail_url=chart.detail_urls.get(result.rank) if chart else None)
             if chart and active_edition(now)==chart.year:
                 # Prepare current and upcoming songs asynchronously. Only
                 # queue a bounded lookahead and keep completed data on disk.
                 upcoming = [row for row in chart.rows if now <= row[0] < now+timedelta(hours=2)]
                 for row in upcoming[:28]:
-                    facts.schedule(row[2],row[3])
+                    facts.schedule(row[2],row[3],detail_url=chart.detail_urls.get(row[1]))
             view = state.make(result,chart,now,time.monotonic(),facts.get)
             key = view.key
             if key != last_display:
