@@ -1,3 +1,11 @@
+# Top 2000 Frame Art – Fotoveilig 1.2.5
+
+- 85 extra Nederlandstalige verhalen met gecontroleerde bronnen; 209 lokale verhalen in totaal. De officiële lijst van 29 december 2026 is van #600 t/m #515 volledig lokaal gedekt, inclusief het bestaande verhaal bij #531. #637 t/m #601 is nog niet volledig lokaal gedekt. De nadruk ligt op de komende uitzending tot middernacht.
+- Alle eerdere verhalen zijn behouden. De verhaalkeuze, reserves, timing, vormgeving, hoeslogica en Samsung-fotobeveiliging zijn ongewijzigd.
+- 73 offline regressietests geslaagd, inclusief controle op beide genormaliseerde identiteiten, bronverwijzing, lengte en dekking. Uitrol en weergave op Home Assistant/The Frame nog niet bevestigd.
+
+---
+
 # Top 2000 Frame Art – Fotoveilig 1.2.4
 
 - 124 lokale Nederlandstalige verhalen met bronverwijzing (61 extra; 62 geactualiseerde nummers uit de editie 2026). De officiële planning #694 t/m #638 is volledig voorzien van lokale verhalen. Ook eerdere gaten, zoals Marco Borsato, ABBA, Black Sabbath en Gerry & The Pacemakers, zijn aangevuld. De verhalen worden op artiest en titel gekoppeld, niet op positie of tijd.
