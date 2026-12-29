@@ -18,7 +18,7 @@ from now_playing import normalize, base_title, artist_key
 from catalog import Catalog, CatalogUnavailable
 
 log = logging.getLogger(__name__)
-USER_AGENT = "Top2000FrameArt-Fotoveilig/1.2.6 (https://github.com/LoekSmits/top2000-frame-art)"
+USER_AGENT = "Top2000FrameArt-Fotoveilig/1.2.7 (https://github.com/LoekSmits/top2000-frame-art)"
 HEADERS = {"User-Agent": USER_AGENT, "Accept": "application/json"}
 MAX_FACT = 360
 SONG_TYPES = {"Q7366","Q134556","Q207628","Q114586269","Q2188189"}

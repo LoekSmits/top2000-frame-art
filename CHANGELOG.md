@@ -1,3 +1,11 @@
+# Top 2000 Frame Art – Fotoveilig 1.2.7
+
+- 70 aangeleverde Nederlandstalige verhalen voor #449 t/m #380 van de Top 2000-editie 2026 ongewijzigd toegevoegd; 344 lokale verhalen in totaal. De bank bevat nu een verhaalrecord voor iedere positie van #600 t/m #380, met behoud van eerdere verhalen.
+- Verhaalkeuze, reserves, timing, vormgeving, hoeslogica en Samsung-fotobeveiliging ongewijzigd. Koppeling blijft op artiest en titel.
+- 73 offline regressietests geslaagd, inclusief controle op beide genormaliseerde identiteiten, bronverwijzing, lengte en de nieuwe rangdekking. Uitrol en weergave op Home Assistant/The Frame nog niet bevestigd.
+
+---
+
 # Top 2000 Frame Art – Fotoveilig 1.2.6
 
 - 65 aangeleverde Nederlandstalige verhalen voor #514 t/m #450 van de Top 2000-editie 2026 ongewijzigd toegevoegd; 274 lokale verhalen in totaal. De lokale bank bevat nu een verhaalrecord voor iedere positie van #600 t/m #450, met behoud van eerdere verhalen.
