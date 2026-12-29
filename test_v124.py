@@ -9,7 +9,7 @@ from song_facts import FactCache, identity, SEED, MAX_FACT
 class EditorialPriority(unittest.TestCase):
     def test_every_planned_track_638_to_694(self):
         rows=json.loads(SEED.read_text(encoding="utf-8"))
-        self.assertGreaterEqual(len(rows),422)
+        self.assertGreaterEqual(len(rows),501)
         self.assertEqual(len({identity(r["artist"],r["song"]) for r in rows}),len(rows))
         from song_facts import editorial_identity
         self.assertEqual(len({editorial_identity(r["artist"],r["song"]) for r in rows}),len(rows))
@@ -19,6 +19,8 @@ class EditorialPriority(unittest.TestCase):
         self.assertTrue((set(range(300,380))-{309,369}) <= {r.get("rank_2026") for r in rows})
         self.assertIn(identity("Doe Maar","De Bom"), {identity(r["artist"],r["song"]) for r in rows})
         self.assertIn(identity("Frank Boeijen Groep","Zeg Me Dat Het Niet Zo Is"), {identity(r["artist"],r["song"]) for r in rows})
+        self.assertTrue((set(range(220,300))-{259}) <= {r.get("rank_2026") for r in rows})
+        self.assertIn(identity("Frank Sinatra","My Way"), {identity(r["artist"],r["song"]) for r in rows})
         self.assertIn(identity("Bee Gees", "Stayin' Alive"), {identity(r["artist"],r["song"]) for r in rows})
         expected=set(range(638,695))
         self.assertTrue(expected <= {r.get("rank_2026") for r in rows})
