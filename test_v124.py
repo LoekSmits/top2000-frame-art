@@ -1,0 +1,56 @@
+import json
+import unittest
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest.mock import Mock
+from test_v116 import fixture  # real services mocked
+from song_facts import FactCache, identity, SEED, MAX_FACT
+
+class EditorialPriority(unittest.TestCase):
+    def test_every_planned_track_638_to_694(self):
+        rows=json.loads(SEED.read_text(encoding="utf-8"))
+        self.assertEqual(len(rows),124)
+        expected=set(range(638,695))
+        self.assertTrue(expected <= {r.get("rank_2026") for r in rows})
+        with TemporaryDirectory() as tmp:
+            cache=FactCache(Path(tmp)/"facts.json",metadata=Mock(),start_worker=False)
+            for row in rows:
+                self.assertEqual(cache.get(row["artist"],row["song"]),row["text"])
+                self.assertEqual(cache.quality(row["artist"],row["song"]),"editorial")
+                self.assertEqual(cache.source(row["artist"],row["song"]),row["source"])
+                self.assertTrue(0<len(row["text"])<=MAX_FACT)
+                self.assertTrue(row["source"].startswith("https://"))
+                cache.schedule(row["artist"],row["song"])
+            self.assertEqual(cache.jobs.qsize(),0)
+
+    def test_local_story_overrides_weak_or_negative_cache(self):
+        with TemporaryDirectory() as tmp:
+            path=Path(tmp)/"facts.json"
+            path.write_text(json.dumps({
+                identity("Marco Borsato","De Waarheid"):{"text":"Het nummer verscheen in 1996.","source":"https://www.wikidata.org/wiki/Q1"},
+                identity("ABBA","Does Your Mother Know?"):{"retry":9999999999,"lookup_version":3}
+            }))
+            cache=FactCache(path,metadata=Mock(),start_worker=False)
+            self.assertIn("Daphne Deckers",cache.get("Marco Borsato","De Waarheid"))
+            self.assertIn("Björn",cache.get("ABBA","Does Your Mother Know?"))
+
+    def test_aliases_and_versions(self):
+        with TemporaryDirectory() as tmp:
+            cache=FactCache(Path(tmp)/"facts.json",metadata=Mock(),start_worker=False)
+            self.assertIn("Anfield",cache.get("Gerry and The Pacemakers","You'll Never Walk Alone"))
+            self.assertTrue(cache.get("Black Sabbath","Iron Man"))
+            self.assertTrue(cache.get("Rowwen Heze","Limburg (Live)"))
+            self.assertFalse(cache.get("Rowwen Heze","Limburg"))
+            self.assertFalse(cache.get("Other Artist","Iron Man"))
+            cache.schedule("Gerry and The Pacemakers","You'll Never Walk Alone")
+            self.assertEqual(cache.jobs.qsize(),0)
+
+    def test_quality_fallback(self):
+        with TemporaryDirectory() as tmp:
+            cache=FactCache(Path(tmp)/"facts.json",metadata=Mock(),start_worker=False)
+            key=identity("Test","Example")
+            self.assertEqual(cache.quality("Test","Example"),"missing")
+            cache.entries[key]={"text":"Een basisfeit.","source":"https://www.wikidata.org/wiki/Q1"}
+            self.assertEqual(cache.quality("Test","Example"),"metadata")
+            cache.entries[key]["source"]="https://www.nporadio2.nl/muziek/nummers/test"
+            self.assertEqual(cache.quality("Test","Example"),"npo")

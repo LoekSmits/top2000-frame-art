@@ -14,7 +14,7 @@ from now_playing import artist_key, base_title, normalize, same_track
 from npo_facts import NPO, validated_url, verified_page, extract_fact
 
 log = logging.getLogger(__name__)
-USER_AGENT="Top2000FrameArt-Fotoveilig/1.2.3 (https://github.com/LoekSmits/top2000-frame-art)"
+USER_AGENT="Top2000FrameArt-Fotoveilig/1.2.4 (https://github.com/LoekSmits/top2000-frame-art)"
 MAX_HTML=2_000_000
 IMAGE_HOSTS={"npo-artistdb.b-cdn.net","i.scdn.co","cms-assets.nporadio.nl",
              "lastfm.freetls.fastly.net","lastfm-img2.akamaized.net"}

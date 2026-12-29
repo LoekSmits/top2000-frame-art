@@ -29,7 +29,7 @@ def main():
     covers = CoverCache(catalog)
     last_track = None
     next_coverage = 0
-    log.info("Starting Top 2000 Frame Art - Fotoveilig 1.2.3")
+    log.info("Starting Top 2000 Frame Art - Fotoveilig 1.2.4")
     log.info("Check interval: %ss", CHECK_INTERVAL)
     while True:
         started = time.monotonic()
@@ -50,9 +50,11 @@ def main():
                     facts.schedule(row[2],row[3],detail_url=detail)
                     covers.schedule(row[2],row[3],row[6],detail)
                 if time.monotonic()>=next_coverage:
-                    log.info("Next two hours prepared: covers %d/%d; song information %d/%d",
+                    qualities=[facts.quality(r[2],r[3]) for r in upcoming]
+                    log.info("Next two hours prepared: covers %d/%d; song information %d/%d (local stories %d; NPO %d; metadata %d)",
                              sum(bool(covers.get(r[2],r[3])) for r in upcoming),len(upcoming),
-                             sum(bool(facts.get(r[2],r[3])) for r in upcoming),len(upcoming))
+                             sum(bool(facts.get(r[2],r[3])) for r in upcoming),len(upcoming),
+                             qualities.count("editorial"),qualities.count("npo"),qualities.count("metadata"))
                     next_coverage=time.monotonic()+300
             view = state.make(result,chart,now,time.monotonic(),facts.get)
             cover_path = covers.get(result.artist,result.song) if not view.news and result.source!="unavailable" else None
@@ -91,7 +93,8 @@ def main():
                                     except (ValueError,TypeError,AttributeError):
                                         pass
                                 if view.fact:
-                                    log.info("Song information source: %s",facts.source(result.artist,result.song))
+                                    log.info("Song information source: %s (%s)",facts.source(result.artist,result.song),
+                                             facts.quality(result.artist,result.song))
                             else:
                                 log.warning("Upload not confirmed; will retry")
                         else:

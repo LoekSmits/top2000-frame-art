@@ -14,11 +14,11 @@ import time
 from urllib.parse import urlsplit
 from pathlib import Path
 import requests
-from now_playing import normalize, base_title
+from now_playing import normalize, base_title, artist_key
 from catalog import Catalog, CatalogUnavailable
 
 log = logging.getLogger(__name__)
-USER_AGENT = "Top2000FrameArt-Fotoveilig/1.2.3 (https://github.com/LoekSmits/top2000-frame-art)"
+USER_AGENT = "Top2000FrameArt-Fotoveilig/1.2.4 (https://github.com/LoekSmits/top2000-frame-art)"
 HEADERS = {"User-Agent": USER_AGENT, "Accept": "application/json"}
 MAX_FACT = 360
 SONG_TYPES = {"Q7366","Q134556","Q207628","Q114586269","Q2188189"}
@@ -38,6 +38,9 @@ def identity(artist, song):
     if artist_key in {"acdaendemunnik", "acdademunnik"}:
         artist_key = "acdaendemunnik"
     return artist_key + "|" + normalize(base_title(song))
+
+def editorial_identity(artist, song):
+    return artist_key(artist) + "|" + normalize(base_title(song))
 
 def names(entity):
     out = []
@@ -267,25 +270,53 @@ class FactCache:
         except (OSError,ValueError):
             pass
         self.seed={}
+        self.seed_aliases={}
         try:
             for row in json.loads(SEED.read_text(encoding="utf-8")):
-                self.seed[identity(row["artist"],row["song"])]=row
+                if not (isinstance(row.get("artist"),str) and row["artist"].strip()
+                        and isinstance(row.get("song"),str) and row["song"].strip()
+                        and isinstance(row.get("text"),str) and 0<len(row["text"])<=MAX_FACT
+                        and isinstance(row.get("source"),str) and row["source"].startswith("https://")):
+                    continue
+                key=identity(row["artist"],row["song"])
+                alias=editorial_identity(row["artist"],row["song"])
+                self.seed[key]=row
+                if alias not in self.seed_aliases:
+                    self.seed_aliases[alias]=row
+                elif self.seed_aliases[alias]!=row:
+                    # An ambiguous alias cannot select a story at random.
+                    self.seed_aliases[alias]=None
+            log.info("Local editorial story bank: %d tracks",len(self.seed))
         except (OSError,ValueError,KeyError,TypeError):
             log.warning("Editorial fact bank unavailable")
         if start_worker:
             threading.Thread(target=self.worker,name="song-facts",daemon=True).start()
 
+    def _local(self, artist, song):
+        return self.seed.get(identity(artist,song)) or self.seed_aliases.get(editorial_identity(artist,song))
+
+    def quality(self, artist, song):
+        """Report provenance, not a subjective guarantee of story quality."""
+        with self.lock:
+            if self._local(artist,song):
+                return "editorial"
+            row=self.entries.get(identity(artist,song),{})
+            if not row.get("text"):
+                return "missing"
+            host=urlsplit(row.get("source") or "").hostname or ""
+            return "npo" if host=="www.nporadio2.nl" or host=="nporadio2.nl" else "metadata"
+
     def get(self, artist, song):
         key=identity(artist,song)
         with self.lock:
-            row=self.seed.get(key) or self.entries.get(key,{})
+            row=self._local(artist,song) or self.entries.get(key,{})
             text=row.get("text","")
             return text if isinstance(text,str) and 0<len(text)<=MAX_FACT else ""
 
     def source(self, artist, song):
         key=identity(artist,song)
         with self.lock:
-            return (self.seed.get(key) or self.entries.get(key,{ })).get("source","")
+            return (self._local(artist,song) or self.entries.get(key,{ })).get("source","")
 
     def schedule(self, artist, song, priority=1, detail_url=None):
         if not artist or not song:
@@ -293,7 +324,7 @@ class FactCache:
         key=identity(artist,song)
         with self.lock:
             saved=self.entries.get(key,{})
-            if key in self.seed or key in self.inflight or saved.get("text") or saved.get("retry",0)>time.time():
+            if self._local(artist,song) or key in self.inflight or saved.get("text") or saved.get("retry",0)>time.time():
                 return
             pending=self.pending.get(key)
             if pending is not None and pending[0]<=priority:

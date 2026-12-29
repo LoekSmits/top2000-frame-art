@@ -1,3 +1,12 @@
+# Top 2000 Frame Art – Fotoveilig 1.2.4
+
+- 124 lokale Nederlandstalige verhalen met bronverwijzing (61 extra; 62 geactualiseerde nummers uit de editie 2026). De officiële planning #694 t/m #638 is volledig voorzien van lokale verhalen. Ook eerdere gaten, zoals Marco Borsato, ABBA, Black Sabbath en Gerry & The Pacemakers, zijn aangevuld. De verhalen worden op artiest en titel gekoppeld, niet op positie of tijd.
+- De lokale feitenbank heeft altijd voorrang op eerder opgeslagen informatie, ook op kale jaartallen en negatieve caches. Variaties met &/and/en worden herkend zonder afwijkende liveversies gelijk te stellen. NPO, Wikidata en MusicBrainz blijven als achtergrondreserve bestaan.
+- Logboek vermeldt hoeveel geplande nummers lokale verhalen, NPO-informatie of gestructureerde metadata hebben. De feitentimer, hoesbronnen, afspeeldetectie, uurlijst, vormgeving en Samsung-fotobeveiliging zijn niet gewijzigd.
+- 73 offline regressietests geslaagd, inclusief dekking van alle 57 opeenvolgende geplande nummers, cachevoorrang, titelvarianten en broncategorieën. Niet alle resterende nummers hebben al een lokaal verhaal; de uitrol en timing op de fysieke tv moeten nog in de praktijk worden vastgesteld.
+
+---
+
 # Top 2000 Frame Art – Fotoveilig 1.2.3
 
 - Albumhoezen worden voor de huidige plaat en de komende twee uur voorbereid in een begrensde lokale cache. Als de feed of planning geen bruikbare hoes levert, wordt de officiële NPO-nummerpagina gecontroleerd, zo nodig opgezocht op artiest en titel. Last.fm blijft reservebron. Dezelfde NPO-catalogus ondersteunt het vooraf ophalen van weetjes. Alleen passende artiest/titel en geldige afbeeldingsbestanden worden geaccepteerd. Bij een mislukte bron wordt de huidige plaat zonder hoes getoond; zodra de juiste hoes beschikbaar is, verschijnt die alsnog.
