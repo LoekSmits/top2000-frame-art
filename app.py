@@ -29,7 +29,7 @@ def main():
     covers = CoverCache(catalog)
     last_track = None
     next_coverage = 0
-    log.info("Starting Top 2000 Frame Art - Fotoveilig 1.2.10")
+    log.info("Starting Top 2000 Frame Art - Fotoveilig 1.2.11")
     log.info("Check interval: %ss", CHECK_INTERVAL)
     while True:
         started = time.monotonic()
