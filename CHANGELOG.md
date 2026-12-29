@@ -1,3 +1,11 @@
+# Top 2000 Frame Art – Fotoveilig 1.2.10
+
+- 78 aangeleverde Nederlandstalige verhalen voor #219 t/m #140 van de Top 2000-editie 2026 ongewijzigd toegevoegd; 579 lokale verhaalrecords in totaal. De bank bevat nu verhalen voor #600 t/m #140, inclusief de reeds aanwezige verhalen voor #197 (Tears In Heaven) en #193 (Ruthless Queen).
+- Het bestaande verhaal bij BLØF ft. Geike Arnaert – Zoutelande gecorrigeerd met de tekst en bron van het nieuwe item BLØF ft. Geike – Zoutelande (Frankfurt Oder van Bosse). Beide artiestvarianten blijven beschikbaar; alle andere bestaande verhalen en alle nieuwe verhalen blijven ongewijzigd.
+- Verhaalkeuze, reserves, timing, vormgeving, hoeslogica en Samsung-fotobeveiliging ongewijzigd. Koppeling blijft op artiest en titel. Alle 73 offline regressietests geslaagd, inclusief controle op beide genormaliseerde identiteiten, bronverwijzing, lengte, rangdekking en de correctie. Uitrol en weergave op Home Assistant/The Frame nog niet bevestigd.
+
+---
+
 # Top 2000 Frame Art – Fotoveilig 1.2.9
 
 - 79 aangeleverde Nederlandstalige verhalen voor #299 t/m #220 van de Top 2000-editie 2026 ongewijzigd toegevoegd; 501 lokale verhalen in totaal. De bank bevat nu verhalen voor #600 t/m #220, inclusief het reeds aanwezige verhaal voor #259 (My Way).
