@@ -1,3 +1,11 @@
+# Top 2000 Frame Art – Fotoveilig 1.2.12
+
+- Laatste lading: 53 aangeleverde Nederlandstalige verhalen voor #59 t/m #1 van de Top 2000-editie 2026 ongewijzigd toegevoegd; 710 lokale verhaalrecords in totaal. De bank bevat nu verhalen voor #600 t/m #1, inclusief de al aanwezige verhalen voor #26 (Africa), #20 (Radar Love), #9 (Wish You Were Here), #3 (Hotel California), #2 (Piano Man) en #1 (Bohemian Rhapsody).
+- Alle eerdere verhalen behouden. Verhaalkeuze, reserves, timing, vormgeving, hoeslogica en Samsung-fotobeveiliging ongewijzigd. Koppeling blijft op artiest en titel.
+- 73 offline regressietests geslaagd, inclusief controle op beide genormaliseerde identiteiten, bronverwijzing, lengte en de volledige rangdekking #600 t/m #1 (bestaande verhalen zonder rangnummer gecontroleerd op artiest en titel). Uitrol en weergave op Home Assistant/The Frame nog niet bevestigd.
+
+---
+
 # Top 2000 Frame Art – Fotoveilig 1.2.11
 
 - 78 aangeleverde Nederlandstalige verhalen voor #139 t/m #60 van de Top 2000-editie 2026 ongewijzigd toegevoegd; 657 lokale verhaalrecords in totaal. De bank bevat nu verhalen voor #600 t/m #60, inclusief de reeds aanwezige verhalen voor #87 (Money For Nothing) en #66 (Imagine).
